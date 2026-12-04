@@ -124,7 +124,7 @@
 ## 📁 Estructura Final
 
 ```
-ruthxd/
+MediConnect/
 ├── config/                 # Configuración
 │   ├── config.php
 │   └── database.php
@@ -166,9 +166,9 @@ ruthxd/
 
 ## 🚀 Instalación (3 Pasos)
 
-1. **Copiar** la carpeta a `C:\xampp\htdocs\ruthxd`
+1. **Copiar** la carpeta a `C:\xampp\htdocs\mediconnect`
 2. **Importar** `database/database.sql` en phpMyAdmin
-3. **Abrir** `http://localhost/ruthxd/public/`
+3. **Abrir** `http://localhost/mediconnect/public/`
 
 ---
 

@@ -75,7 +75,7 @@ Libertad creativa total. El nombre "MediConnect" puede evolucionar. No hay logos
 
 ## Evidence on Hand
 
-- Sistema funcional completo en `C:\xampp\htdocs\ruthxd\`
+- Sistema funcional completo en `C:\xampp\htdocs\mediconnect\`
 - Base de datos poblada con datos de prueba en `database/database.sql`
 - Tres usuarios de prueba activos (uno por rol)
 - README.md con guía de instalación y demostración
