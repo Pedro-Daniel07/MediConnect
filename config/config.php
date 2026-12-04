@@ -15,7 +15,7 @@ define('BASE_URL', $baseUrl);
 
 /**
  * Helper para rutas de recursos estáticos
- * Uso: asset('css/style.css') -> /ruthxd/public/assets/css/style.css
+ * Uso: asset('css/style.css') -> /mediconnect/public/assets/css/style.css
  */
 function asset($path) {
     return BASE_URL . '/assets/' . ltrim($path, '/');
