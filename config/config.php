@@ -15,7 +15,7 @@ define('BASE_URL', $baseUrl);
 
 /**
  * Helper para rutas de recursos estáticos
- * Uso: asset('css/style.css') -> /ruthxd/public/assets/css/style.css
+ * Uso: asset('css/style.css') -> /mediconnect/public/assets/css/style.css
  */
 function asset($path) {
     return BASE_URL . '/assets/' . ltrim($path, '/');
@@ -27,7 +27,8 @@ date_default_timezone_set('America/Bogota');
 // Configuración de sesiones seguras
 ini_set('session.cookie_httponly', 1);
 ini_set('session.use_only_cookies', 1);
-ini_set('session.cookie_secure', 0); // Cambiar a 1 en producción con HTTPS
+$esHttps = filter_var($_SERVER['HTTPS'] ?? false, FILTER_VALIDATE_BOOLEAN);
+ini_set('session.cookie_secure', $esHttps ? '1' : '0');
 ini_set('session.cookie_samesite', 'Strict');
 
 // Iniciar sesión si no está activa
@@ -79,8 +80,13 @@ function tiene_rol($rol) {
 /**
  * Redirigir a una página
  */
-function redirigir($pagina) {
-    header("Location: index.php?page=$pagina");
+function redirigir($pagina, $params = []) {
+    // shortcut: $pagina a veces trae "&id=N" incrustado; separar cuando se toque esa ruta
+    $query = 'page=' . $pagina;
+    if ($params) {
+        $query .= '&' . http_build_query($params);
+    }
+    header("Location: index.php?$query");
     exit;
 }
 

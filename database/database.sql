@@ -27,6 +27,14 @@ INSERT INTO roles (nombre, descripcion) VALUES
 -- =====================================================
 -- Tabla: usuarios
 -- =====================================================
+CREATE TABLE intentos_login (
+    clave CHAR(64) PRIMARY KEY,
+    fallos SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+    inicio_ventana DATETIME(6) NOT NULL,
+    bloqueado_hasta DATETIME(6) NULL,
+    INDEX idx_intentos_limpieza (inicio_ventana, bloqueado_hasta)
+) ENGINE=InnoDB;
+
 CREATE TABLE usuarios (
     id INT PRIMARY KEY AUTO_INCREMENT,
     email VARCHAR(100) NOT NULL UNIQUE,
@@ -126,6 +134,7 @@ CREATE TABLE citas (
     hora_inicio TIME NOT NULL,
     hora_fin TIME NOT NULL,
     estado ENUM('pendiente', 'confirmada', 'completada', 'cancelada') DEFAULT 'pendiente',
+    hora_inicio_activa TIME GENERATED ALWAYS AS (CASE WHEN estado = 'cancelada' THEN NULL ELSE hora_inicio END) STORED,
     motivo_consulta TEXT,
     motivo_cancelacion TEXT,
     notas_medicas TEXT,
@@ -137,7 +146,7 @@ CREATE TABLE citas (
     INDEX idx_medico (medico_id),
     INDEX idx_fecha (fecha),
     INDEX idx_estado (estado),
-    UNIQUE KEY unique_cita (medico_id, fecha, hora_inicio)
+    UNIQUE KEY unique_cita (medico_id, fecha, hora_inicio_activa)
 ) ENGINE=InnoDB;
 
 -- =====================================================

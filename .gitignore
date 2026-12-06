@@ -1,0 +1,43 @@
+# Configuración local
+config/database.local.php
+.env
+.env.local
+
+# Dependencias
+node_modules/
+vendor/
+
+# Logs
+*.log
+logs/
+storage/logs/
+
+# Capturas y temporales
+captures/
+tmp/
+temp/
+
+# Playwright
+test-results/
+playwright-report/
+*.png
+
+# Claves
+*.key
+*.pem
+
+# Config local protegida
+config/database.local.php
+
+
+
+# IDE
+.vscode/
+.idea/
+
+# Sistema
+.DS_Store
+Thumbs.db
+.claude/
+
+.impeccable/hook.cache.json

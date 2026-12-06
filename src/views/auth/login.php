@@ -80,6 +80,7 @@
                 </p>
             </div>
 
+            <?php if (($_GET['error'] ?? '') === 'csrf') $error = 'Token de seguridad inválido'; ?>
             <?php if (isset($error)): ?>
                 <div class="alert alert-error" style="margin-bottom: var(--space-4);">
                     <svg class="icon icon-sm" aria-hidden="true"><use href="<?php echo asset('img/icons.svg#alert-triangle'); ?>"></use></svg>
@@ -95,6 +96,7 @@
             <?php endif; ?>
 
             <form method="POST" action="index.php?page=login" style="display: flex; flex-direction: column; gap: var(--space-4);">
+                <input type="hidden" name="csrf_token" value="<?php echo obtener_csrf_token(); ?>">
                 <div class="form-group" style="margin-bottom: 0;">
                     <label for="email" class="form-label required">Correo Electrónico</label>
                     <input type="email" id="email" name="email" class="form-input" value="<?php echo e($_POST['email'] ?? ''); ?>" required autofocus placeholder="usuario@mediconnect.com">

@@ -5,6 +5,10 @@
     <p>Evaluación preliminar de síntomas</p>
 </div>
 
+<?php if (!empty($error)): ?>
+    <div class="alert alert-error"><?php echo e($error); ?></div>
+<?php endif; ?>
+
 <div class="alert alert-warning" style="border-left: 4px solid #fbbf24;">
     <strong>⚠️ AVISO IMPORTANTE:</strong> Este orientador proporciona información general únicamente.
     <strong>NO reemplaza una consulta médica profesional.</strong> Ante cualquier síntoma,
@@ -13,6 +17,7 @@
 
 <div class="dashboard-section">
     <form method="POST" action="index.php?page=orientador">
+        <input type="hidden" name="csrf_token" value="<?php echo obtener_csrf_token(); ?>">
         <h3 style="margin-bottom: 16px;">Selecciona tus síntomas:</h3>
 
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">

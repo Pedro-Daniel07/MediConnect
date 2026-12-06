@@ -4,6 +4,7 @@
  */
 
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/../models/IntentoLogin.php';
 require_once __DIR__ . '/../models/Usuario.php';
 require_once __DIR__ . '/../models/Paciente.php';
 
@@ -31,6 +32,13 @@ class AuthController {
      * Procesar inicio de sesión
      */
     private function procesarLogin() {
+        // Validar CSRF
+        if (!verificar_csrf($_POST['csrf_token'] ?? '')) {
+            $error = 'Token de seguridad inválido';
+            require_once __DIR__ . '/../views/auth/login.php';
+            return;
+        }
+
         $email = trim($_POST['email'] ?? '');
         $password = $_POST['password'] ?? '';
 
@@ -40,13 +48,49 @@ class AuthController {
             return;
         }
 
-        $usuario = $this->usuarioModel->buscarPorEmail($email);
-
-        if (!$usuario || !password_verify($password, $usuario['password'])) {
-            $error = 'Credenciales incorrectas';
+        $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+        $intentosLogin = new IntentoLogin();
+        $espera = $intentosLogin->tiempoEspera($email, $ip);
+        if ($espera > 0) {
+            if ($espera >= 3600) {
+                http_response_code(503);
+                $error = "Servicio no disponible, intenta más tarde.";
+            } else {
+                http_response_code(429);
+                header('Retry-After: ' . $espera);
+                $error = "Demasiados intentos. Intenta de nuevo en {$espera} segundos.";
+            }
             require_once __DIR__ . '/../views/auth/login.php';
             return;
         }
+
+        $usuario = $this->usuarioModel->buscarPorEmail($email);
+
+        if (!$usuario || !password_verify($password, $usuario['password'])) {
+            $espera = $intentosLogin->registrarFallo($email, $ip);
+            if ($espera > 0) {
+                if ($espera >= 3600) {
+                    http_response_code(503);
+                    $error = "Servicio no disponible, intenta más tarde.";
+                } else {
+                    http_response_code(429);
+                    header('Retry-After: ' . $espera);
+                    $error = "Demasiados intentos. Intenta de nuevo en {$espera} segundos.";
+                }
+            } else {
+                $error = 'Credenciales incorrectas';
+            }
+            require_once __DIR__ . '/../views/auth/login.php';
+            return;
+        }
+
+        if (!session_regenerate_id(true)) {
+            $error = 'No se pudo iniciar sesión. Intenta de nuevo.';
+            require_once __DIR__ . '/../views/auth/login.php';
+            return;
+        }
+        $_SESSION['last_regeneration'] = time();
+        $intentosLogin->limpiar($email, $ip);
 
         // Iniciar sesión
         $_SESSION['usuario_id'] = $usuario['id'];
@@ -143,7 +187,8 @@ class AuthController {
                 require_once __DIR__ . '/../views/auth/registro.php';
             }
         } catch (Exception $e) {
-            $error = 'Error en el registro: ' . $e->getMessage();
+            error_log("Error en registro de usuario: " . $e->getMessage());
+            $error = 'Error al registrar usuario. Por favor intente más tarde.';
             require_once __DIR__ . '/../views/auth/registro.php';
         }
     }
@@ -152,7 +197,24 @@ class AuthController {
      * Cerrar sesión
      */
     public function logout() {
+        // Validar método POST y token CSRF
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !verificar_csrf($_POST['csrf_token'] ?? '')) {
+            redirigir('login', ['error' => 'csrf']);
+        }
+
+        // Vaciar datos de sesión
+        $_SESSION = [];
+
+        // Borrar cookie de sesión
+        if (ini_get('session.use_cookies')) {
+            $params = session_get_cookie_params();
+            setcookie(session_name(), '', time() - 3600, $params['path'], $params['domain'], $params['secure'], $params['httponly']);
+        }
+
+        // Destruir sesión
         session_destroy();
+
+        // Redirigir a login
         redirigir('login');
     }
 
@@ -161,6 +223,13 @@ class AuthController {
      */
     public function recuperar() {
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+            // Validar CSRF
+            if (!verificar_csrf($_POST['csrf_token'] ?? '')) {
+                $error = 'Token de seguridad inválido';
+                require_once __DIR__ . '/../views/auth/recuperar.php';
+                return;
+            }
+
             $email = trim($_POST['email'] ?? '');
 
             if (empty($email)) {
